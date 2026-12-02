@@ -34,6 +34,13 @@ A simple, privacy-first web app for adding a text watermark to any image, and fo
 
 > PNG is a lossless format, so PNGs only shrink when converted to JPG or WEBP. Re-encoding also strips metadata such as EXIF and GPS location.
 
+### Convert (PNG → JPG)
+
+- **Batch upload** — drag-and-drop or pick as many PNG images as you like
+- **Background color** — transparent areas are filled with white, black, a preset swatch, or any custom color
+- **Quality** slider (10–100%)
+- **Results screen** — per-file download, **Download all (.zip)**, and a before/after size summary
+
 ## Privacy
 
 This app does not store, transmit, or upload any user data — all image processing happens locally in your browser via the HTML5 Canvas API. You can use it with sensitive images with confidence.
@@ -77,9 +84,11 @@ The site uses [GoatCounter](https://www.goatcounter.com/) for privacy-friendly a
 watermark-web/
 │-- index.html       # Watermark tool
 │-- compress.html    # Compress tool
-│-- styles.css       # Styling for both tools
+│-- convert.html     # PNG to JPG tool
+│-- styles.css       # Styling for all tools
 │-- app.js           # Watermarking logic (Canvas API)
 │-- compress.js      # Compression logic (Canvas API)
+│-- convert.js       # PNG to JPG conversion logic (Canvas API)
 │-- vendor/          # Third-party code (client-zip)
 │-- favicon.svg      # App icon
 │-- og-image.png     # Social share preview image (Watermark)

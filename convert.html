@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Watermarkin — convert PNG to JPG in your browser</title>
+  <meta name="description" content="Bulk convert PNG images to JPG (ubah PNG ke JPG) in your browser. Nothing is uploaded — your images never leave your device." />
+  <meta name="theme-color" content="#FBFBF9" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link rel="canonical" href="https://watermarkin.my.id/convert.html" />
+
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Watermarkin" />
+  <meta property="og:title" content="Watermarkin — convert PNG to JPG in your browser" />
+  <meta property="og:description" content="Convert one PNG or a whole batch to JPG, then download. Nothing is uploaded — everything runs right in your browser." />
+  <meta property="og:url" content="https://watermarkin.my.id/convert.html" />
+  <meta property="og:image" content="https://watermarkin.my.id/og-image.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Watermarkin — convert PNG to JPG in your browser" />
+  <meta name="twitter:description" content="Convert one PNG or a whole batch to JPG, then download. Nothing is uploaded — everything runs right in your browser." />
+  <meta name="twitter:image" content="https://watermarkin.my.id/og-image.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&family=Hanken+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <script data-goatcounter="https://elizajasin.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</head>
+<body class="compress-page">
+  <header class="site-header">
+    <div class="wordmark">Watermarkin<span class="dot"></span></div>
+    <nav aria-label="Tools" class="segmented tool-nav">
+      <a href="./" class="seg">Watermark</a>
+      <a href="compress.html" class="seg">Compress</a>
+      <a href="convert.html" class="seg is-active" aria-current="page">Convert</a>
+    </nav>
+  </header>
+
+  <!-- Queue + settings -->
+  <main class="layout" id="queueView">
+    <section class="preview-col">
+      <div class="intro">
+        <h1>Convert PNG to JPG</h1>
+        <p class="only-wide">Turn one PNG or a whole batch into JPG. Everything runs in your browser — your images are never uploaded or stored. Gampang buat ubah PNG ke JPG, gratis dan langsung di perangkatmu.</p>
+        <p class="only-narrow">One PNG or a whole batch. Runs in your browser — never uploaded or stored.</p>
+      </div>
+
+      <button type="button" id="dropzone" class="dropzone dropzone-row">
+        <span class="dz-icon">
+          <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"></path></svg>
+        </span>
+        <span class="dz-text">
+          <span class="dz-title" id="dropTitle">Add PNG images</span>
+          <span class="dz-hint only-wide">Drop files here or click to browse — select as many as you like</span>
+          <span class="dz-hint only-narrow">Choose from Photos or Files</span>
+        </span>
+        <span class="dz-formats">PNG only</span>
+      </button>
+
+      <p id="notice" class="notice" role="status" hidden></p>
+
+      <div class="image-card queue-card">
+        <div class="image-card-bar">
+          <div class="file-meta">
+            <span class="field-label">Queue</span>
+            <span class="file-pill" id="queuePill">0 images</span>
+          </div>
+          <button type="button" id="clearBtn" class="btn-secondary" disabled>Clear all</button>
+        </div>
+
+        <div id="queueEmpty" class="queue-empty">
+          <div class="dz-title">Your queue is empty</div>
+          <div class="dz-sub">Add PNG images above to convert them to JPG.</div>
+        </div>
+
+        <ul id="queueList" class="file-list is-collapsed"></ul>
+        <button type="button" id="showMoreBtn" class="show-more" hidden>Show more</button>
+      </div>
+
+      <input type="file" id="fileInput" accept="image/png" multiple hidden />
+    </section>
+
+    <aside class="controls-col">
+      <div class="panel">
+        <div class="panel-body" id="settings">
+          <div class="field">
+            <span class="field-label">Background color</span>
+            <div class="swatches" id="swatches">
+              <button type="button" class="swatch is-light is-selected" data-color="#FFFFFF" style="background:#FFFFFF"></button>
+              <button type="button" class="swatch" data-color="#000000" style="background:#000000"></button>
+              <button type="button" class="swatch" data-color="#2E5BFF" style="background:#2E5BFF"></button>
+              <button type="button" class="swatch" data-color="#FF3B30" style="background:#FF3B30"></button>
+              <button type="button" class="swatch" data-color="#FFD400" style="background:#FFD400"></button>
+              <label class="swatch-custom">
+                <input type="color" id="colorInput" value="#FFFFFF" />
+              </label>
+            </div>
+            <span class="field-hint">JPG doesn't support transparency — any transparent areas are filled with this color.</span>
+          </div>
+
+          <div class="field">
+            <div class="field-head">
+              <span class="field-label">Quality</span>
+              <span class="field-value" id="qualityVal">85%</span>
+            </div>
+            <input id="quality" type="range" min="10" max="100" step="1" value="85" />
+            <div class="range-ends">
+              <span class="file-dims">Smaller file</span>
+              <span class="file-dims">Better quality</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel-footer cta-bar">
+          <button id="convertBtn" type="button" class="btn-primary" disabled>Add images to start</button>
+          <div id="progress" class="progress" hidden><span id="progressBar"></span></div>
+          <span class="cta-note" id="ctaNote">
+            <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>
+            <span class="only-wide">Processed on your device. Nothing is uploaded or stored.</span>
+            <span class="only-narrow">Processed on your device. Nothing is uploaded.</span>
+          </span>
+          <button type="button" id="cancelBtn" class="link-btn" hidden>Cancel</button>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- Results -->
+  <main class="layout" id="doneView" hidden>
+    <section class="preview-col">
+      <div class="intro">
+        <h1>Your JPGs are ready</h1>
+        <p>Download them one by one, or grab everything in a single .zip. They exist only in this tab — nothing was uploaded.</p>
+      </div>
+
+      <div class="image-card queue-card">
+        <div class="image-card-bar">
+          <div class="file-meta">
+            <span class="field-label">Converted</span>
+            <span class="file-pill" id="donePill">0 of 0 done</span>
+          </div>
+          <span class="file-dims" id="doneSettings"></span>
+        </div>
+        <ul id="resultList" class="file-list"></ul>
+      </div>
+    </section>
+
+    <aside class="controls-col">
+      <div class="panel">
+        <div class="panel-body summary">
+          <div class="summary-head">
+            <span class="summary-check" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>
+            </span>
+            <span class="field-label">Conversion complete</span>
+          </div>
+
+          <div class="summary-figure">
+            <span class="summary-pct" id="sumPct">0%</span>
+            <span class="summary-sub" id="sumSub"></span>
+          </div>
+
+          <div class="stat-grid">
+            <div class="stat">
+              <span class="field-label">Before</span>
+              <span class="stat-value is-muted" id="sumBefore">—</span>
+            </div>
+            <div class="stat">
+              <span class="field-label">After</span>
+              <span class="stat-value" id="sumAfter">—</span>
+            </div>
+          </div>
+
+          <div class="callout">
+            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>
+            <span>We don't keep a copy. Download before you close or refresh this tab — your converted images will be cleared.</span>
+          </div>
+        </div>
+
+        <div class="panel-footer cta-bar">
+          <button type="button" id="zipBtn" class="btn-primary with-icon">
+            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"></path></svg>
+            <span id="zipLabel">Download all (.zip)</span>
+          </button>
+          <button type="button" id="moreBtn" class="btn-secondary btn-block">Convert more images</button>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <footer class="site-footer">
+    <span class="footer-note">100% client-side · no uploads · privacy-friendly analytics</span>
+    <span class="footer-note">Built by <a href="https://github.com/elizajasin" target="_blank" rel="noopener">@elizajasin</a> · <a href="https://ko-fi.com/elizajasin" target="_blank" rel="noopener">Support this project</a></span>
+  </footer>
+
+  <script type="module" src="convert.js"></script>
+</body>
+</html>

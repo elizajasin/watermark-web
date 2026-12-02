@@ -372,7 +372,7 @@ input[type=range] { accent-color: var(--accent); }
 }
 
 /* Tool switch (header) */
-.tool-nav { width: 260px; }
+.tool-nav { width: 360px; }
 .tool-nav .seg {
   text-align: center;
   text-decoration: none;
