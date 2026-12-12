@@ -1,6 +1,6 @@
 # Watermarkin
 
-A simple, privacy-first web app for adding a text watermark to any image, and for compressing images in bulk — right in your browser. **Nothing is ever uploaded.** Every pixel is processed locally using the Canvas API, so your images never leave your device.
+A simple, privacy-first web app for adding a text watermark to any image, for compressing images and videos in bulk — right in your browser. **Nothing is ever uploaded.** Every pixel is processed locally using the Canvas API, so your images never leave your device.
 
 🔗 **Live app:** [watermarkin.my.id](https://watermarkin.my.id/)
 
@@ -41,9 +41,20 @@ A simple, privacy-first web app for adding a text watermark to any image, and fo
 - **Quality** slider (10–100%)
 - **Results screen** — per-file download, **Download all (.zip)**, and a before/after size summary
 
+### Video (compress)
+
+- **Batch upload** — drag-and-drop or pick MP4, MOV, WEBM, or MKV videos
+- **Live size estimates** per video and per compression level (High, Medium, Low)
+- **Max resolution** — keep the original, or scale down to 1080p, 720p, or 480p (never upscaled)
+- **Sound** — keep it or remove it
+- **MP4 output** — H.264 + AAC where the browser supports it, encoded with the browser's built-in WebCodecs (hardware-accelerated where available)
+- **Results screen** — per-file download, **Download all (.zip)**, and a before/after summary
+
+> Needs a browser with WebCodecs: recent Chrome, Edge, Safari (16.4+), or Firefox (130+).
+
 ## Privacy
 
-This app does not store, transmit, or upload any user data — all image processing happens locally in your browser via the HTML5 Canvas API. You can use it with sensitive images with confidence.
+This app does not store, transmit, or upload any user data — all image and video processing happens locally in your browser via the HTML5 Canvas and WebCodecs APIs. You can use it with sensitive files with confidence.
 
 The site uses [GoatCounter](https://www.goatcounter.com/) for privacy-friendly analytics (cookieless, no personal data collected) to measure basic usage like pageviews and downloads — it never has access to your images.
 
@@ -53,6 +64,7 @@ The site uses [GoatCounter](https://www.goatcounter.com/) for privacy-friendly a
 - CSS
 - JavaScript (Canvas API)
 - [client-zip](https://github.com/Touffy/client-zip) (MIT) — vendored in `vendor/` for building the .zip download in the browser
+- [Mediabunny](https://mediabunny.dev/) (MPL-2.0) — vendored in `vendor/` for reading, re-encoding, and writing video with WebCodecs
 - Vite (development and build)
 - Google Fonts (Bricolage Grotesque, Hanken Grotesk, JetBrains Mono)
 
@@ -85,11 +97,13 @@ watermark-web/
 │-- index.html       # Watermark tool
 │-- compress.html    # Compress tool
 │-- convert.html     # PNG to JPG tool
+│-- video.html       # Video compress tool
 │-- styles.css       # Styling for all tools
 │-- app.js           # Watermarking logic (Canvas API)
 │-- compress.js      # Compression logic (Canvas API)
 │-- convert.js       # PNG to JPG conversion logic (Canvas API)
-│-- vendor/          # Third-party code (client-zip)
+│-- video.js         # Video compression logic (WebCodecs via Mediabunny)
+│-- vendor/          # Third-party code (client-zip, Mediabunny)
 │-- favicon.svg      # App icon
 │-- og-image.png     # Social share preview image (Watermark)
 │-- og-compress.png  # Social share preview image (Compress)
