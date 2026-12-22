@@ -3,24 +3,24 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Watermarkin — convert PNG to JPG in your browser</title>
-  <meta name="description" content="Bulk convert PNG images to JPG (ubah PNG ke JPG) in your browser. Nothing is uploaded — your images never leave your device." />
+  <title>Watermarkin — convert PNG to JPG and JPG to PNG in your browser</title>
+  <meta name="description" content="Bulk convert PNG to JPG or JPG to PNG (ubah PNG ke JPG, JPG ke PNG) in your browser, and make white backgrounds transparent. Nothing is uploaded — your images never leave your device." />
   <meta name="theme-color" content="#FBFBF9" />
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
   <link rel="canonical" href="https://watermarkin.my.id/convert.html" />
 
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Watermarkin" />
-  <meta property="og:title" content="Watermarkin — convert PNG to JPG in your browser" />
-  <meta property="og:description" content="Convert one PNG or a whole batch to JPG, then download. Nothing is uploaded — everything runs right in your browser." />
+  <meta property="og:title" content="Watermarkin — convert PNG to JPG and JPG to PNG in your browser" />
+  <meta property="og:description" content="Convert PNG to JPG or JPG to PNG, one image or a whole batch, and make white backgrounds transparent. Nothing is uploaded — everything runs right in your browser." />
   <meta property="og:url" content="https://watermarkin.my.id/convert.html" />
   <meta property="og:image" content="https://watermarkin.my.id/og-image.png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
 
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Watermarkin — convert PNG to JPG in your browser" />
-  <meta name="twitter:description" content="Convert one PNG or a whole batch to JPG, then download. Nothing is uploaded — everything runs right in your browser." />
+  <meta name="twitter:title" content="Watermarkin — convert PNG to JPG and JPG to PNG in your browser" />
+  <meta name="twitter:description" content="Convert PNG to JPG or JPG to PNG, one image or a whole batch, and make white backgrounds transparent. Nothing is uploaded — everything runs right in your browser." />
   <meta name="twitter:image" content="https://watermarkin.my.id/og-image.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -43,9 +43,14 @@
   <main class="layout" id="queueView">
     <section class="preview-col">
       <div class="intro">
-        <h1>Convert PNG to JPG</h1>
-        <p class="only-wide">Turn one PNG or a whole batch into JPG. Everything runs in your browser — your images are never uploaded or stored. Gampang buat ubah PNG ke JPG, gratis dan langsung di perangkatmu.</p>
-        <p class="only-narrow">One PNG or a whole batch. Runs in your browser — never uploaded or stored.</p>
+        <h1 id="introTitle">Convert PNG to JPG</h1>
+        <p class="only-wide" id="introWide">Turn one PNG or a whole batch into JPG. Everything runs in your browser — your images are never uploaded or stored. Gampang buat ubah PNG ke JPG, gratis dan langsung di perangkatmu.</p>
+        <p class="only-narrow" id="introNarrow">One PNG or a whole batch. Runs in your browser — never uploaded or stored.</p>
+      </div>
+
+      <div class="segmented" id="modeSwitch" role="group" aria-label="Conversion">
+        <button type="button" class="seg is-active" data-mode="toJpg" aria-pressed="true">PNG to JPG</button>
+        <button type="button" class="seg" data-mode="toPng" aria-pressed="false">JPG to PNG</button>
       </div>
 
       <button type="button" id="dropzone" class="dropzone dropzone-row">
@@ -57,7 +62,7 @@
           <span class="dz-hint only-wide">Drop files here or click to browse — select as many as you like</span>
           <span class="dz-hint only-narrow">Choose from Photos or Files</span>
         </span>
-        <span class="dz-formats">PNG only</span>
+        <span class="dz-formats" id="dropFormats">PNG only</span>
       </button>
 
       <p id="notice" class="notice" role="status" hidden></p>
@@ -73,7 +78,7 @@
 
         <div id="queueEmpty" class="queue-empty">
           <div class="dz-title">Your queue is empty</div>
-          <div class="dz-sub">Add PNG images above to convert them to JPG.</div>
+          <div class="dz-sub" id="emptyHint">Add PNG images above to convert them to JPG.</div>
         </div>
 
         <ul id="queueList" class="file-list is-collapsed"></ul>
@@ -86,7 +91,7 @@
     <aside class="controls-col">
       <div class="panel">
         <div class="panel-body" id="settings">
-          <div class="field">
+          <div class="field" data-for="toJpg">
             <span class="field-label">Background color</span>
             <div class="swatches" id="swatches">
               <button type="button" class="swatch is-light is-selected" data-color="#FFFFFF" style="background:#FFFFFF"></button>
@@ -101,7 +106,7 @@
             <span class="field-hint">JPG doesn't support transparency — any transparent areas are filled with this color.</span>
           </div>
 
-          <div class="field">
+          <div class="field" data-for="toJpg">
             <div class="field-head">
               <span class="field-label">Quality</span>
               <span class="field-value" id="qualityVal">85%</span>
@@ -110,6 +115,44 @@
             <div class="range-ends">
               <span class="file-dims">Smaller file</span>
               <span class="file-dims">Better quality</span>
+            </div>
+          </div>
+
+          <div class="field" data-for="toPng" hidden>
+            <span class="field-label">White background</span>
+            <div class="segmented" id="cutoutSwitch" role="group" aria-label="White background">
+              <button type="button" class="seg is-active" data-value="keep" aria-pressed="true">Keep</button>
+              <button type="button" class="seg" data-value="remove" aria-pressed="false">Make transparent</button>
+            </div>
+            <span class="field-hint" id="cutoutHint">Works best on logos, drawings, and product photos with a plain white background.</span>
+          </div>
+
+          <div class="cutout-fields" id="cutoutFields" hidden>
+            <div class="field">
+              <span class="field-label">What to remove</span>
+              <div class="segmented" id="areaSwitch" role="group" aria-label="What to remove">
+                <button type="button" class="seg is-active" data-value="background" aria-pressed="true">Around the subject</button>
+                <button type="button" class="seg" data-value="all" aria-pressed="false">All white</button>
+              </div>
+              <span class="field-hint" id="areaHint"></span>
+            </div>
+
+            <div class="field">
+              <div class="field-head">
+                <label class="field-label" for="tolerance">Tolerance</label>
+                <span class="field-value" id="toleranceVal">10%</span>
+              </div>
+              <input id="tolerance" type="range" min="0" max="50" step="1" value="10" />
+              <div class="range-ends">
+                <span class="file-dims">Pure white only</span>
+                <span class="file-dims">Off-white too</span>
+              </div>
+            </div>
+
+            <div class="field" id="previewField" hidden>
+              <span class="field-label">Preview</span>
+              <div class="cutout-preview"><canvas id="previewCanvas" role="img" aria-label="Preview with the white removed"></canvas></div>
+              <span class="field-hint" id="previewName"></span>
             </div>
           </div>
         </div>
@@ -132,7 +175,7 @@
   <main class="layout" id="doneView" hidden>
     <section class="preview-col">
       <div class="intro">
-        <h1>Your JPGs are ready</h1>
+        <h1 id="doneTitle">Your JPGs are ready</h1>
         <p>Download them one by one, or grab everything in a single .zip. They exist only in this tab — nothing was uploaded.</p>
       </div>
 

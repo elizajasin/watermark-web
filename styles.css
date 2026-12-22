@@ -548,6 +548,16 @@ input[type=range] { accent-color: var(--accent); }
 .range-ends { display: flex; justify-content: space-between; }
 .range-ends .file-dims { color: var(--muted); }
 .field-hint { font-size: 12.5px; color: var(--muted); line-height: 1.45; }
+.cutout-fields { display: flex; flex-direction: column; gap: 22px; }
+.cutout-preview {
+  display: flex; align-items: center; justify-content: center;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: repeating-conic-gradient(#DAD8D0 0% 25%, #FFFFFF 0% 50%) 50% / 16px 16px;
+}
+.cutout-preview canvas { display: block; max-width: 100%; max-height: 220px; }
+#previewName { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .seg:disabled { opacity: 0.45; cursor: not-allowed; }
 
 /* Panel footer actions */
@@ -581,6 +591,7 @@ input[type=range] { accent-color: var(--accent); }
   font-size: 14px;
   border-radius: 10px;
 }
+.is-busy #modeSwitch,
 .is-busy #dropzone,
 .is-busy .queue-card,
 .is-busy #settings { opacity: 0.55; pointer-events: none; }

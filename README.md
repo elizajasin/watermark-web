@@ -34,11 +34,13 @@ A simple, privacy-first web app for adding a text watermark to any image, for co
 
 > PNG is a lossless format, so PNGs only shrink when converted to JPG or WEBP. Re-encoding also strips metadata such as EXIF and GPS location.
 
-### Convert (PNG → JPG)
+### Convert (PNG → JPG, JPG → PNG)
 
-- **Batch upload** — drag-and-drop or pick as many PNG images as you like
-- **Background color** — transparent areas are filled with white, black, a preset swatch, or any custom color
-- **Quality** slider (10–100%)
+- **Two directions** — switch between PNG to JPG and JPG to PNG
+- **Batch upload** — drag-and-drop or pick as many images as you like
+- **Background color** (to JPG) — transparent areas are filled with white, black, a preset swatch, or any custom color
+- **Quality** slider (to JPG, 10–100%)
+- **White to transparent** (to PNG, optional) — remove the white around the subject or all white, with a tolerance slider and a live preview; edges are smoothed so no white halo is left
 - **Results screen** — per-file download, **Download all (.zip)**, and a before/after size summary
 
 ### Video (compress)
@@ -96,12 +98,13 @@ The site uses [GoatCounter](https://www.goatcounter.com/) for privacy-friendly a
 watermark-web/
 │-- index.html       # Watermark tool
 │-- compress.html    # Compress tool
-│-- convert.html     # PNG to JPG tool
+│-- convert.html     # Convert tool (PNG to JPG, JPG to PNG)
 │-- video.html       # Video compress tool
 │-- styles.css       # Styling for all tools
 │-- app.js           # Watermarking logic (Canvas API)
 │-- compress.js      # Compression logic (Canvas API)
-│-- convert.js       # PNG to JPG conversion logic (Canvas API)
+│-- convert.js       # PNG/JPG conversion logic (Canvas API)
+│-- cutout.js        # White-to-transparent pixel logic
 │-- video.js         # Video compression logic (WebCodecs via Mediabunny)
 │-- vendor/          # Third-party code (client-zip, Mediabunny)
 │-- favicon.svg      # App icon
