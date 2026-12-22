@@ -1,4 +1,4 @@
-// Convert — client-side PNG to JPG and JPG to PNG conversion. No data ever leaves the browser.
+// Convert — client-side conversion between PNG and JPG, and to WEBP. No data ever leaves the browser.
 import { downloadZip } from './vendor/client-zip.js';
 import { removeWhite } from './cutout.js';
 
@@ -10,6 +10,7 @@ const els = {
   introWide: $('introWide'),
   introNarrow: $('introNarrow'),
   modeSwitch: $('modeSwitch'),
+  webpHint: $('webpHint'),
   dropzone: $('dropzone'),
   dropFormats: $('dropFormats'),
   emptyHint: $('emptyHint'),
@@ -55,10 +56,15 @@ const els = {
 
 const JPEG = 'image/jpeg';
 const PNG = 'image/png';
+const WEBP = 'image/webp';
+const WEBP_MAX_SIDE = 16383; // limit of the WEBP format itself
 // Some devices (notably iPhones) refuse very large canvases; retry smaller.
 const CANVAS_AREA_LIMITS = [Infinity, 16777216, 4194304];
 const COLLAPSED_ROWS = 3;
 const PREVIEW_SIZE = 640;
+
+const isPng = (file) => file.type === PNG || /\.png$/i.test(file.name);
+const isJpg = (file) => file.type === JPEG || /\.(jpe?g|jfif)$/i.test(file.name);
 
 const MODES = {
   toJpg: {
@@ -67,7 +73,7 @@ const MODES = {
     ext: '.jpg',
     type: JPEG,
     accept: PNG,
-    accepts: (file) => file.type === PNG || /\.png$/i.test(file.name),
+    accepts: isPng,
     introWide: 'Turn one PNG or a whole batch into JPG. Everything runs in your browser — your images are never uploaded or stored. Gampang buat ubah PNG ke JPG, gratis dan langsung di perangkatmu.',
     introNarrow: 'One PNG or a whole batch. Runs in your browser — never uploaded or stored.',
     event: ['images-converted', 'PNG images converted to JPG'],
@@ -78,17 +84,30 @@ const MODES = {
     ext: '.png',
     type: PNG,
     accept: JPEG,
-    accepts: (file) => file.type === JPEG || /\.(jpe?g|jfif)$/i.test(file.name),
+    accepts: isJpg,
+    cutout: true,
     introWide: 'Turn one JPG or a whole batch into PNG, and make white backgrounds transparent if you like. Everything runs in your browser — your images are never uploaded or stored. Gampang buat ubah JPG ke PNG, gratis dan langsung di perangkatmu.',
     introNarrow: 'One JPG or a whole batch, with an optional transparent background. Never uploaded or stored.',
     event: ['images-converted-png', 'JPG images converted to PNG'],
+  },
+  toWebp: {
+    from: 'PNG or JPG',
+    to: 'WEBP',
+    ext: '.webp',
+    type: WEBP,
+    accept: PNG + ',' + JPEG,
+    accepts: (file) => isPng(file) || isJpg(file),
+    cutout: true,
+    introWide: 'Turn one PNG or JPG, or a whole batch, into WEBP, and make white backgrounds transparent if you like. Everything runs in your browser — your images are never uploaded or stored. Gampang buat ubah PNG atau JPG ke WEBP, gratis dan langsung di perangkatmu.',
+    introNarrow: 'One image or a whole batch, with an optional transparent background. Never uploaded or stored.',
+    event: ['images-converted-webp', 'Images converted to WEBP'],
   },
 };
 
 const state = {
   mode: 'toJpg',
   items: [],
-  queues: { toJpg: [], toPng: [] }, // the queue of the mode that isn't showing is parked here
+  queues: { toJpg: [], toPng: [], toWebp: [] }, // the queue of the mode that isn't showing is parked here
   quality: 85,
   bg: '#FFFFFF',
   cutout: false,
@@ -144,6 +163,17 @@ async function encode(canvas, type, quality) {
   return blob;
 }
 
+async function canEncode(type) {
+  try {
+    const canvas = makeCanvas(1, 1);
+    canvas.getContext('2d'); // convertToBlob needs a context
+    await encode(canvas, type, 0.8);
+    return true;
+  } catch (err) {
+    return false;
+  }
+}
+
 async function decode(file) {
   if (window.createImageBitmap) {
     try {
@@ -166,6 +196,8 @@ const pause = () => new Promise((resolve) => setTimeout(resolve, 0));
 const ICON_REMOVE = '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg>';
 const ICON_DOWNLOAD = '<svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"></path></svg>';
 
+const badge = (item) => (isPng(item.file) ? 'PNG' : 'JPG');
+
 function buildRow(item) {
   const row = el('li', 'file-row queue-row');
   const main = el('div', 'file-main');
@@ -183,7 +215,7 @@ function buildRow(item) {
   remove.innerHTML = ICON_REMOVE;
   remove.addEventListener('click', () => removeItem(item));
 
-  row.append(el('div', 'file-badge', MODES[state.mode].from), main, sizes, remove);
+  row.append(el('div', 'file-badge', badge(item)), main, sizes, remove);
   item.row = row;
   return row;
 }
@@ -285,10 +317,10 @@ function refreshMode() {
   els.emptyHint.textContent = 'Add ' + mode.from + ' images above to convert them to ' + mode.to + '.';
   els.fileInput.accept = mode.accept;
   for (const field of els.settings.querySelectorAll('[data-for]')) {
-    field.hidden = field.dataset.for !== state.mode;
+    field.hidden = !field.dataset.for.split(' ').includes(state.mode);
   }
 
-  els.cutoutFields.hidden = !(state.mode === 'toPng' && state.cutout);
+  els.cutoutFields.hidden = !(mode.cutout && state.cutout);
   markActive(els.cutoutSwitch, (btn) => (btn.dataset.value === 'remove') === state.cutout);
   markActive(els.areaSwitch, (btn) => (btn.dataset.value === 'all') === state.everywhere);
   els.areaHint.textContent = state.everywhere
@@ -302,7 +334,7 @@ const preview = { item: null, pixels: null, queued: false };
 
 async function drawPreview() {
   preview.queued = false;
-  const wanted = state.mode === 'toPng' && state.cutout;
+  const wanted = MODES[state.mode].cutout && state.cutout;
   const item = wanted ? state.items.find((it) => it.status === 'ready') : null;
   els.previewField.hidden = !item;
   if (!item) {
@@ -398,7 +430,7 @@ async function render(source, w, h, opts) {
     }
     g.drawImage(source, 0, 0, w, h);
     let noWhite = false;
-    if (opts.mode === 'toPng' && opts.cutout) {
+    if (MODES[opts.mode].cutout && opts.cutout) {
       const image = g.getImageData(0, 0, w, h);
       noWhite = !removeWhite(image, opts.tolerance, opts.everywhere);
       if (!noWhite) g.putImageData(image, 0, 0);
@@ -419,7 +451,8 @@ async function convertItem(item, opts) {
     let outW = w;
     let outH = h;
     for (const limit of CANVAS_AREA_LIMITS) {
-      const scale = Math.min(1, Math.sqrt(limit / (w * h)));
+      const maxSide = opts.mode === 'toWebp' ? WEBP_MAX_SIDE : Infinity;
+      const scale = Math.min(1, Math.sqrt(limit / (w * h)), maxSide / Math.max(w, h));
       outW = Math.max(1, Math.floor(w * scale));
       outH = Math.max(1, Math.floor(h * scale));
       try {
@@ -514,7 +547,7 @@ function buildResultRow(r, mode) {
   if (r.error) {
     main.append(el('span', 'file-name', r.item.name), line);
     line.textContent = "Couldn't convert this image";
-    row.append(el('div', 'file-badge', mode.from), main);
+    row.append(el('div', 'file-badge', badge(r.item)), main);
     return row;
   }
   main.append(el('span', 'file-name', r.name), line);
@@ -554,10 +587,12 @@ function showResults(results, opts) {
   const pct = savedPct(before, after);
   els.donePill.textContent = done.length + ' of ' + results.length + ' done';
   els.doneTitle.textContent = 'Your ' + mode.to + 's are ready';
-  els.doneSettings.textContent = opts.mode === 'toJpg'
-    ? 'JPG · ' + opts.quality + '% · ' + opts.bg.toUpperCase()
-    : 'PNG' + (opts.cutout ? ' · white removed · ' + opts.tolerance + '%' : '');
-  const grew = opts.mode === 'toPng' && after > before;
+  const settings = [mode.to];
+  if (opts.mode !== 'toPng') settings.push(opts.quality + '%');
+  if (opts.mode === 'toJpg') settings.push(opts.bg.toUpperCase());
+  if (mode.cutout && opts.cutout) settings.push('white removed (tolerance ' + opts.tolerance + '%)');
+  els.doneSettings.textContent = settings.join(' · ');
+  const grew = opts.mode !== 'toJpg' && after > before;
   els.sumPct.textContent = grew ? '+' + -pct + '%' : Math.max(pct, 0) + '%';
   if (!done.length) {
     els.sumSub.textContent = 'None of these images could be converted.';
@@ -565,6 +600,8 @@ function showResults(results, opts) {
     els.sumSub.textContent = 'smaller overall — you saved ' + fmtBytes(before - after);
   } else if (opts.mode === 'toPng') {
     els.sumSub.textContent = 'in file size — normal for PNG, which keeps every pixel without compression loss.';
+  } else if (grew) {
+    els.sumSub.textContent = 'in file size — lower the quality for smaller files.';
   } else {
     els.sumSub.textContent = 'smaller — lower the quality for smaller files.';
   }
@@ -696,3 +733,11 @@ window.addEventListener('pageshow', (e) => {
 });
 
 refresh();
+
+// Some browsers (notably Safari) can open WEBP images but not save them.
+canEncode(WEBP).then((ok) => {
+  if (ok) return;
+  els.modeSwitch.querySelector('[data-mode="toWebp"]').disabled = true;
+  els.webpHint.hidden = false;
+  if (state.mode === 'toWebp') setMode('toJpg');
+});

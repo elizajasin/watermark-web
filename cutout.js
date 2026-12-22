@@ -45,11 +45,11 @@ export function removeWhite(image, tolerance, everywhere) {
   const { data, width: w, height: h } = image;
   const n = w * h;
   const limit = Math.round((tolerance / 100) * 255);
-  const dist = new Uint8Array(n); // distance from white
+  const dist = new Uint8Array(n); // distance from white; already-transparent pixels count as white
   const mask = new Uint8Array(n);
 
   for (let i = 0, p = 0; i < n; i++, p += 4) {
-    dist[i] = 255 - Math.min(data[p], data[p + 1], data[p + 2]);
+    dist[i] = data[p + 3] === 0 ? 0 : 255 - Math.min(data[p], data[p + 1], data[p + 2]);
     if (everywhere && dist[i] <= limit) mask[i] = REMOVED;
   }
   if (!everywhere) floodFromBorder(dist, mask, w, h, limit);
@@ -57,7 +57,7 @@ export function removeWhite(image, tolerance, everywhere) {
   // Clear the background, and note the object pixels right next to it.
   let removed = false;
   for (let i = 0; i < n; i++) {
-    if (mask[i] !== REMOVED) continue;
+    if (mask[i] !== REMOVED || data[i * 4 + 3] === 0) continue; // was transparent to begin with
     removed = true;
     data[i * 4 + 3] = 0;
     const x = i % w;
@@ -93,7 +93,7 @@ export function removeWhite(image, tolerance, everywhere) {
     const alpha = dist[i] / core;
     const p = i * 4;
     for (let c = p; c < p + 3; c++) data[c] = 255 - (255 - data[c]) / alpha; // clamped to 0–255
-    data[p + 3] = Math.round(alpha * 255);
+    data[p + 3] = Math.round(alpha * data[p + 3]);
   }
   return removed;
 }
