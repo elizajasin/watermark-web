@@ -1,6 +1,6 @@
 # Watermarkin
 
-A simple, privacy-first web app for adding a text watermark to any image, for compressing images and videos in bulk — right in your browser. **Nothing is ever uploaded.** Every pixel is processed locally using the Canvas API, so your images never leave your device.
+A simple, privacy-first web app for adding a watermark to any image or video, and for compressing images and videos in bulk — right in your browser. **Nothing is ever uploaded.** Every pixel is processed locally using the Canvas API, so your images never leave your device.
 
 🔗 **Live app:** [watermarkin.my.id](https://watermarkin.my.id/)
 
@@ -21,6 +21,17 @@ A simple, privacy-first web app for adding a text watermark to any image, for co
 - **One-click download** of the watermarked image as a PNG
 - **100% client-side** — no uploads, no servers, no tracking
 - **Responsive** — works on desktop, tablet, and mobile
+
+### Watermark video
+
+- **Text or image watermark** — type your own text, or use a logo (PNG, JPG, WEBP; transparency is kept)
+- **MP4, MOV, WEBM, and MKV** input, one video at a time
+- **Live preview** — scrub to any moment of the video and see the watermark on it
+- **Color** (text), **opacity**, **size**, **rotation**, **tiled or single** style, and **position**
+- **Sound is kept**, and the resolution stays the same
+- **MP4 output** — play the result in the page, go back to tweak it, or download
+
+> Needs a browser with WebCodecs, like the video compressor below.
 
 ### Compress
 
@@ -97,11 +108,13 @@ The site uses [GoatCounter](https://www.goatcounter.com/) for privacy-friendly a
 ```
 watermark-web/
 │-- index.html       # Watermark tool
+│-- watermark-video.html # Video watermark tool
 │-- compress.html    # Compress tool
 │-- convert.html     # Convert tool (PNG to JPG, JPG to PNG)
 │-- video.html       # Video compress tool
 │-- styles.css       # Styling for all tools
 │-- app.js           # Watermarking logic (Canvas API)
+│-- watermark-video.js   # Video watermarking logic (WebCodecs via Mediabunny)
 │-- compress.js      # Compression logic (Canvas API)
 │-- convert.js       # PNG/JPG conversion logic (Canvas API)
 │-- cutout.js        # White-to-transparent pixel logic
