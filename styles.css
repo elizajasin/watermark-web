@@ -373,7 +373,8 @@ input[type=range] { accent-color: var(--accent); }
 
 /* Tool switch (header) */
 .tool-nav { width: 440px; }
-.tool-nav .seg {
+.tool-nav .seg,
+.link-switch .seg {
   text-align: center;
   text-decoration: none;
   padding: 9px 0;
@@ -660,6 +661,18 @@ input[type=range] { accent-color: var(--accent); }
   color: var(--muted);
 }
 .callout svg { flex: none; margin-top: 2px; }
+
+/* ---------- Watermark video tool ---------- */
+button.dropzone { width: 100%; font-family: inherit; color: var(--ink); }
+button.dropzone .dz-icon-inner { display: block; }
+.seek-field { margin-top: 14px; }
+.seek-field input[type=range] { width: 100%; margin: 0; }
+.logo-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.logo-row .file-pill { min-width: 0; }
+.logo-row .btn-secondary { flex: none; }
+.result-video { display: block; max-width: 100%; max-height: 60vh; border-radius: 4px; }
+a.btn-primary { text-decoration: none; }
+.is-busy #videoCard { opacity: 0.55; }
 
 /* Header stacks on phones (both tools) */
 @media (max-width: 560px) {

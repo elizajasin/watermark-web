@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Watermarkin — add a watermark to your video</title>
+  <meta name="description" content="Add a text or logo watermark to a video (kasih watermark di video) in your browser. Nothing is uploaded — your videos never leave your device." />
+  <meta name="theme-color" content="#FBFBF9" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link rel="canonical" href="https://watermarkin.my.id/watermark-video.html" />
+
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Watermarkin" />
+  <meta property="og:title" content="Watermarkin — add a watermark to your video" />
+  <meta property="og:description" content="Add a text or logo watermark to a video, then download it as MP4. Nothing is uploaded — everything runs right in your browser." />
+  <meta property="og:url" content="https://watermarkin.my.id/watermark-video.html" />
+  <meta property="og:image" content="https://watermarkin.my.id/og-image.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Watermarkin — add a watermark to your video" />
+  <meta name="twitter:description" content="Add a text or logo watermark to a video, then download it as MP4. Nothing is uploaded — everything runs right in your browser." />
+  <meta name="twitter:image" content="https://watermarkin.my.id/og-image.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&family=Hanken+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <script data-goatcounter="https://elizajasin.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</head>
+<body class="compress-page">
+  <header class="site-header">
+    <div class="wordmark">Watermarkin<span class="dot"></span></div>
+    <nav aria-label="Tools" class="segmented tool-nav">
+      <a href="./" class="seg is-active">Watermark</a>
+      <a href="compress.html" class="seg">Compress</a>
+      <a href="convert.html" class="seg">Convert</a>
+      <a href="video.html" class="seg">Video</a>
+    </nav>
+  </header>
+
+  <!-- Video + watermark settings -->
+  <main class="layout" id="editView">
+    <section class="preview-col">
+      <div class="intro">
+        <h1>Add a watermark to your video</h1>
+        <p class="only-wide">Put your text or logo on a video and download it as MP4. Everything runs in your browser — your video is never uploaded. Gampang buat kasih watermark ke video kamu, gratis dan langsung di perangkatmu.</p>
+        <p class="only-narrow">Put your text or logo on a video. Runs in your browser — never uploaded.</p>
+      </div>
+
+      <nav aria-label="What to watermark" class="segmented link-switch">
+        <a href="./" class="seg">Image</a>
+        <a href="watermark-video.html" class="seg is-active" aria-current="page">Video</a>
+      </nav>
+
+      <p id="unsupported" class="notice" role="alert" hidden>Your browser can't edit video. Please use the latest Chrome, Edge, Safari or Firefox.</p>
+
+      <button type="button" id="dropzone" class="dropzone">
+        <span class="dz-icon">
+          <span class="dz-icon-inner">
+            <span class="dz-dot"></span>
+            <span class="dz-fold"></span>
+          </span>
+        </span>
+        <span class="dz-title">Drop a video here</span>
+        <span class="dz-sub">or click to browse from your device</span>
+        <span class="dz-formats">MP4 · MOV · WEBM · MKV</span>
+      </button>
+
+      <p id="notice" class="notice" role="status" hidden></p>
+
+      <div id="videoCard" class="image-card" hidden>
+        <div class="image-card-bar">
+          <div class="file-meta">
+            <span id="fileName" class="file-pill"></span>
+            <span id="fileDims" class="file-dims"></span>
+          </div>
+          <button id="replaceBtn" type="button" class="btn-secondary">Replace</button>
+        </div>
+        <div class="canvas-frame">
+          <canvas id="canvas" role="img" aria-label="Preview of the video with the watermark"></canvas>
+        </div>
+        <div class="field seek-field">
+          <div class="field-head">
+            <label class="field-label" for="seek">Preview at</label>
+            <span class="field-value" id="seekVal"></span>
+          </div>
+          <input type="range" id="seek" min="0" max="1" step="any" value="0" />
+        </div>
+      </div>
+
+      <input type="file" id="fileInput" accept="video/*,.mp4,.mov,.m4v,.webm,.mkv" hidden />
+    </section>
+
+    <aside class="controls-col">
+      <div class="panel">
+        <div class="panel-body" id="settings">
+          <div class="field">
+            <span class="field-label">Watermark</span>
+            <div class="segmented" id="typeSeg" role="group" aria-label="Watermark type">
+              <button type="button" class="seg is-active" data-type="text" aria-pressed="true">Text</button>
+              <button type="button" class="seg" data-type="image" aria-pressed="false">Image</button>
+            </div>
+          </div>
+
+          <div class="field" data-for="text">
+            <label class="field-label" for="textInput">Watermark text</label>
+            <input type="text" id="textInput" class="text-input" placeholder="Enter watermark text" value="CONFIDENTIAL" />
+          </div>
+
+          <div class="field" data-for="text">
+            <span class="field-label">Color</span>
+            <div class="swatches" id="swatches">
+              <button type="button" class="swatch is-light" data-color="#FFFFFF" style="background:#FFFFFF"></button>
+              <button type="button" class="swatch" data-color="#000000" style="background:#000000"></button>
+              <button type="button" class="swatch" data-color="#2E5BFF" style="background:#2E5BFF"></button>
+              <button type="button" class="swatch" data-color="#FF3B30" style="background:#FF3B30"></button>
+              <button type="button" class="swatch" data-color="#FFD400" style="background:#FFD400"></button>
+              <label class="swatch-custom">
+                <input type="color" id="colorInput" value="#FFFFFF" />
+              </label>
+            </div>
+          </div>
+
+          <div class="field" data-for="image" hidden>
+            <span class="field-label">Watermark image</span>
+            <div class="logo-row">
+              <span id="logoName" class="file-pill">No image chosen</span>
+              <button type="button" id="logoBtn" class="btn-secondary">Choose image</button>
+            </div>
+            <span class="field-hint" id="logoHint" role="status">A PNG with a transparent background looks best.</span>
+            <input type="file" id="logoInput" accept="image/png,image/jpeg,image/webp" hidden />
+          </div>
+
+          <div class="field">
+            <div class="field-head">
+              <label class="field-label" for="opacity">Opacity</label>
+              <span class="field-value" id="opacityVal">70%</span>
+            </div>
+            <input type="range" id="opacity" min="0" max="100" value="70" />
+          </div>
+
+          <div class="field">
+            <div class="field-head">
+              <label class="field-label" for="size">Size</label>
+              <span class="field-value" id="sizeVal">4%</span>
+            </div>
+            <input type="range" id="size" min="1" max="14" step="1" value="4" />
+          </div>
+
+          <div class="field">
+            <span class="field-label">Style</span>
+            <div class="segmented" id="styleSeg" role="group" aria-label="Style">
+              <button type="button" class="seg" data-style="tiled" aria-pressed="false">Tiled</button>
+              <button type="button" class="seg is-active" data-style="single" aria-pressed="true">Single</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <div class="field-head">
+              <label class="field-label" for="angle">Rotation</label>
+              <span class="field-value" id="angleVal">0°</span>
+            </div>
+            <input type="range" id="angle" min="-90" max="90" step="1" value="0" />
+          </div>
+
+          <div class="field" id="positionField">
+            <label class="field-label" for="position">Position</label>
+            <select id="position" class="select">
+              <option value="center">Center</option>
+              <option value="top-left">Top left</option>
+              <option value="top-right">Top right</option>
+              <option value="bottom-left">Bottom left</option>
+              <option value="bottom-right" selected>Bottom right</option>
+              <option value="bottom-center">Bottom center</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="panel-footer cta-bar">
+          <button id="startBtn" type="button" class="btn-primary" disabled>Add a video to start</button>
+          <div id="progress" class="progress" hidden><span id="progressBar"></span></div>
+          <span class="cta-note" id="ctaNote">
+            <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>
+            <span>Processed on your device. Nothing is uploaded.</span>
+          </span>
+          <span class="cta-note" id="busyNote" hidden>Keep this tab open — long videos can take a few minutes.</span>
+          <button type="button" id="cancelBtn" class="link-btn" hidden>Cancel</button>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- Result -->
+  <main class="layout" id="doneView" hidden>
+    <section class="preview-col">
+      <div class="intro">
+        <h1>Your video is ready</h1>
+        <p>Play it to check the watermark, then download. It exists only in this tab — nothing was uploaded.</p>
+      </div>
+
+      <div class="image-card">
+        <div class="image-card-bar">
+          <div class="file-meta">
+            <span id="resultName" class="file-pill"></span>
+            <span id="resultDims" class="file-dims"></span>
+          </div>
+        </div>
+        <div class="canvas-frame">
+          <video id="resultVideo" class="result-video" controls playsinline></video>
+        </div>
+      </div>
+    </section>
+
+    <aside class="controls-col">
+      <div class="panel">
+        <div class="panel-body summary">
+          <div class="summary-head">
+            <span class="summary-check" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>
+            </span>
+            <span class="field-label">Watermark added</span>
+          </div>
+
+          <div class="stat-grid">
+            <div class="stat">
+              <span class="field-label">Original</span>
+              <span class="stat-value is-muted" id="sumBefore">—</span>
+            </div>
+            <div class="stat">
+              <span class="field-label">Watermarked</span>
+              <span class="stat-value" id="sumAfter">—</span>
+            </div>
+          </div>
+
+          <p class="notice" id="resultNote" hidden>This browser couldn't keep the sound of this video, so the result is silent.</p>
+
+          <div class="callout">
+            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>
+            <span>We don't keep a copy. Download before you close or refresh this tab — your video will be cleared.</span>
+          </div>
+        </div>
+
+        <div class="panel-footer cta-bar">
+          <a id="downloadBtn" class="btn-primary with-icon">
+            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"></path></svg>
+            Download video
+          </a>
+          <button type="button" id="editBtn" class="btn-secondary btn-block">Edit watermark</button>
+          <button type="button" id="moreBtn" class="link-btn">Watermark another video</button>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <footer class="site-footer">
+    <span class="footer-note">100% client-side · no uploads · privacy-friendly analytics</span>
+    <span class="footer-note">Built by <a href="https://github.com/elizajasin" target="_blank" rel="noopener">@elizajasin</a> · <a href="https://ko-fi.com/elizajasin" target="_blank" rel="noopener">Support this project</a></span>
+  </footer>
+
+  <script type="module" src="watermark-video.js"></script>
+</body>
+</html>
