@@ -1,6 +1,7 @@
-// Convert — client-side conversion between PNG and JPG, and to WEBP. No data ever leaves the browser.
+// Convert — client-side conversion between PNG and JPG, to WEBP, and from HEIC. No data ever leaves the browser.
 import { downloadZip } from './vendor/client-zip.js';
 import { removeWhite } from './cutout.js';
+import { decodeHeic } from './heic.js';
 
 const $ = (id) => document.getElementById(id);
 const els = {
@@ -11,6 +12,7 @@ const els = {
   introNarrow: $('introNarrow'),
   modeSwitch: $('modeSwitch'),
   webpHint: $('webpHint'),
+  formatSwitch: $('formatSwitch'),
   dropzone: $('dropzone'),
   dropFormats: $('dropFormats'),
   emptyHint: $('emptyHint'),
@@ -65,6 +67,9 @@ const PREVIEW_SIZE = 640;
 
 const isPng = (file) => file.type === PNG || /\.png$/i.test(file.name);
 const isJpg = (file) => file.type === JPEG || /\.(jpe?g|jfif)$/i.test(file.name);
+// Windows often reports no type at all for HEIC files, so the name matters here.
+const isHeic = (file) => /^image\/hei[cf]/.test(file.type) || /\.(heic|heif|hif)$/i.test(file.name);
+const HEIC_ACCEPT = 'image/heic,image/heif,.heic,.heif,.hif';
 
 const MODES = {
   toJpg: {
@@ -102,12 +107,35 @@ const MODES = {
     introNarrow: 'One image or a whole batch, with an optional transparent background. Never uploaded or stored.',
     event: ['images-converted-webp', 'Images converted to WEBP'],
   },
+  heicToJpg: {
+    from: 'HEIC',
+    to: 'JPG',
+    ext: '.jpg',
+    type: JPEG,
+    accept: HEIC_ACCEPT,
+    accepts: isHeic,
+    introWide: 'Turn iPhone photos (HEIC) into JPG files that open anywhere, one or a whole batch. Everything runs in your browser — your photos are never uploaded or stored. Gampang buat ubah HEIC ke JPG, gratis dan langsung di perangkatmu.',
+    introNarrow: 'Make iPhone photos open anywhere. Runs in your browser — never uploaded or stored.',
+    event: ['images-converted-heic-jpg', 'HEIC images converted to JPG'],
+  },
+  heicToPng: {
+    from: 'HEIC',
+    to: 'PNG',
+    ext: '.png',
+    type: PNG,
+    accept: HEIC_ACCEPT,
+    accepts: isHeic,
+    introWide: 'Turn iPhone photos (HEIC) into PNG files that open anywhere, one or a whole batch. Everything runs in your browser — your photos are never uploaded or stored. Gampang buat ubah HEIC ke PNG, gratis dan langsung di perangkatmu.',
+    introNarrow: 'Make iPhone photos open anywhere. Runs in your browser — never uploaded or stored.',
+    event: ['images-converted-heic-png', 'HEIC images converted to PNG'],
+  },
 };
 
 const state = {
   mode: 'toJpg',
   items: [],
-  queues: { toJpg: [], toPng: [], toWebp: [] }, // the queue of the mode that isn't showing is parked here
+  queues: {}, // queues of the modes that aren't showing are parked here, by input format
+  heicMode: 'heicToJpg', // last output format picked for HEIC
   quality: 85,
   bg: '#FFFFFF',
   cutout: false,
@@ -174,7 +202,7 @@ async function canEncode(type) {
   }
 }
 
-async function decode(file) {
+async function decodeNative(file) {
   if (window.createImageBitmap) {
     try {
       return await createImageBitmap(file);
@@ -189,6 +217,16 @@ async function decode(file) {
   });
 }
 
+// Safari opens HEIC by itself; elsewhere it takes the bundled decoder.
+async function decode(file, sizeOnly = false) {
+  try {
+    return await decodeNative(file);
+  } catch (err) {
+    if (!isHeic(file)) throw err;
+    return decodeHeic(file, sizeOnly);
+  }
+}
+
 const release = (source) => { if (source && source.close) source.close(); };
 const pause = () => new Promise((resolve) => setTimeout(resolve, 0));
 
@@ -196,7 +234,7 @@ const pause = () => new Promise((resolve) => setTimeout(resolve, 0));
 const ICON_REMOVE = '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg>';
 const ICON_DOWNLOAD = '<svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"></path></svg>';
 
-const badge = (item) => (isPng(item.file) ? 'PNG' : 'JPG');
+const badge = (item) => (isHeic(item.file) ? 'HEIC' : isPng(item.file) ? 'PNG' : 'JPG');
 
 function buildRow(item) {
   const row = el('li', 'file-row queue-row');
@@ -223,7 +261,7 @@ function buildRow(item) {
 async function measure(item) {
   let source;
   try {
-    source = await decode(item.file);
+    source = await decode(item.file, true);
     item.width = source.naturalWidth || source.width;
     item.height = source.naturalHeight || source.height;
     item.status = 'ready';
@@ -289,9 +327,10 @@ function clearQueue() {
 
 function setMode(name) {
   if (state.busy || name === state.mode) return;
-  state.queues[state.mode] = state.items;
+  state.queues[MODES[state.mode].from] = state.items;
   state.mode = name;
-  state.items = state.queues[name];
+  state.items = state.queues[MODES[name].from] || [];
+  if (MODES[name].from === 'HEIC') state.heicMode = name;
   state.expanded = false;
   els.queueList.replaceChildren(...state.items.map((it) => it.row));
   els.notice.hidden = true;
@@ -309,7 +348,8 @@ function markActive(group, isActive) {
 
 function refreshMode() {
   const mode = MODES[state.mode];
-  markActive(els.modeSwitch, (btn) => btn.dataset.mode === state.mode);
+  markActive(els.modeSwitch, (btn) => MODES[btn.dataset.mode].from === mode.from);
+  markActive(els.formatSwitch, (btn) => btn.dataset.mode === state.mode);
   els.introTitle.textContent = 'Convert ' + mode.from + ' to ' + mode.to;
   els.introWide.textContent = mode.introWide;
   els.introNarrow.textContent = mode.introNarrow;
@@ -424,8 +464,8 @@ async function render(source, w, h, opts) {
   try {
     const g = canvas.getContext('2d');
     if (!g) throw new Error('No canvas context');
-    if (opts.mode === 'toJpg') {
-      g.fillStyle = opts.bg;
+    if (MODES[opts.mode].type === JPEG) {
+      g.fillStyle = opts.mode === 'toJpg' ? opts.bg : '#FFFFFF';
       g.fillRect(0, 0, w, h);
     }
     g.drawImage(source, 0, 0, w, h);
@@ -588,7 +628,7 @@ function showResults(results, opts) {
   els.donePill.textContent = done.length + ' of ' + results.length + ' done';
   els.doneTitle.textContent = 'Your ' + mode.to + 's are ready';
   const settings = [mode.to];
-  if (opts.mode !== 'toPng') settings.push(opts.quality + '%');
+  if (mode.type !== PNG) settings.push(opts.quality + '%');
   if (opts.mode === 'toJpg') settings.push(opts.bg.toUpperCase());
   if (mode.cutout && opts.cutout) settings.push('white removed (tolerance ' + opts.tolerance + '%)');
   els.doneSettings.textContent = settings.join(' · ');
@@ -598,7 +638,7 @@ function showResults(results, opts) {
     els.sumSub.textContent = 'None of these images could be converted.';
   } else if (before > after) {
     els.sumSub.textContent = 'smaller overall — you saved ' + fmtBytes(before - after);
-  } else if (opts.mode === 'toPng') {
+  } else if (mode.type === PNG) {
     els.sumSub.textContent = 'in file size — normal for PNG, which keeps every pixel without compression loss.';
   } else if (grew) {
     els.sumSub.textContent = 'in file size — lower the quality for smaller files.';
@@ -692,6 +732,11 @@ els.colorInput.addEventListener('input', (e) => {
   refresh();
 });
 els.modeSwitch.addEventListener('click', (e) => {
+  const btn = e.target.closest('.seg');
+  if (!btn) return;
+  setMode(btn.dataset.mode === 'heicToJpg' ? state.heicMode : btn.dataset.mode);
+});
+els.formatSwitch.addEventListener('click', (e) => {
   const btn = e.target.closest('.seg');
   if (btn) setMode(btn.dataset.mode);
 });

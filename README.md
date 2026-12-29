@@ -45,9 +45,9 @@ A simple, privacy-first web app for adding a watermark to any image or video, an
 
 > PNG is a lossless format, so PNGs only shrink when converted to JPG or WEBP. Re-encoding also strips metadata such as EXIF and GPS location.
 
-### Convert (PNG → JPG, JPG → PNG, PNG/JPG → WEBP)
+### Convert (PNG → JPG, JPG → PNG, PNG/JPG → WEBP, HEIC → JPG/PNG)
 
-- **Three conversions** — PNG to JPG, JPG to PNG, or PNG and JPG to WEBP
+- **Four conversions** — PNG to JPG, JPG to PNG, PNG and JPG to WEBP, or HEIC (iPhone photos) to JPG or PNG
 - **Batch upload** — drag-and-drop or pick as many images as you like
 - **Background color** (to JPG) — transparent areas are filled with white, black, a preset swatch, or any custom color
 - **Quality** slider (to JPG and WEBP, 10–100%)
@@ -55,6 +55,8 @@ A simple, privacy-first web app for adding a watermark to any image or video, an
 - **Results screen** — per-file download, **Download all (.zip)**, and a before/after size summary
 
 > Saving WEBP needs a browser that can encode it, such as Chrome, Edge, or Firefox. Safari can't, so the WEBP option is turned off there.
+
+> Safari opens HEIC natively. Other browsers use the bundled libheif decoder (about 2 MB), loaded only when a HEIC image is added.
 
 ### Video (compress)
 
@@ -80,6 +82,7 @@ The site uses [GoatCounter](https://www.goatcounter.com/) for privacy-friendly a
 - JavaScript (Canvas API)
 - [client-zip](https://github.com/Touffy/client-zip) (MIT) — vendored in `vendor/` for building the .zip download in the browser
 - [Mediabunny](https://mediabunny.dev/) (MPL-2.0) — vendored in `vendor/` for reading, re-encoding, and writing video with WebCodecs
+- [libheif-js](https://github.com/catdad-experiments/libheif-js) (LGPL-3.0) — vendored in `vendor/` for opening HEIC images where the browser can't
 - Vite (development and build)
 - Google Fonts (Bricolage Grotesque, Hanken Grotesk, JetBrains Mono)
 
@@ -112,16 +115,18 @@ watermark-web/
 │-- index.html       # Watermark tool
 │-- watermark-video.html # Video watermark tool
 │-- compress.html    # Compress tool
-│-- convert.html     # Convert tool (PNG, JPG, WEBP)
+│-- convert.html     # Convert tool (PNG, JPG, WEBP, HEIC)
 │-- video.html       # Video compress tool
 │-- styles.css       # Styling for all tools
 │-- app.js           # Watermarking logic (Canvas API)
 │-- watermark-video.js   # Video watermarking logic (WebCodecs via Mediabunny)
 │-- compress.js      # Compression logic (Canvas API)
-│-- convert.js       # PNG/JPG/WEBP conversion logic (Canvas API)
+│-- convert.js       # Image conversion logic (Canvas API)
+│-- heic.js          # Loads the HEIC decoder when it's needed
+│-- heic-worker.js   # HEIC decoding in a Web Worker (libheif)
 │-- cutout.js        # White-to-transparent pixel logic
 │-- video.js         # Video compression logic (WebCodecs via Mediabunny)
-│-- vendor/          # Third-party code (client-zip, Mediabunny)
+│-- vendor/          # Third-party code (client-zip, Mediabunny, libheif)
 │-- favicon.svg      # App icon
 │-- og-image.png     # Social share preview image (Watermark)
 │-- og-compress.png  # Social share preview image (Compress)

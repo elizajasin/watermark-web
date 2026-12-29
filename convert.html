@@ -3,24 +3,24 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Watermarkin — convert images to JPG, PNG, and WEBP in your browser</title>
-  <meta name="description" content="Bulk convert PNG to JPG, JPG to PNG, or images to WEBP (ubah PNG ke JPG, JPG ke PNG, foto ke WEBP) in your browser, and make white backgrounds transparent. Nothing is uploaded — your images never leave your device." />
+  <title>Watermarkin — convert HEIC, JPG, PNG, and WEBP in your browser</title>
+  <meta name="description" content="Bulk convert HEIC to JPG or PNG, PNG to JPG, JPG to PNG, or images to WEBP (ubah HEIC ke JPG, PNG ke JPG, JPG ke PNG, foto ke WEBP) in your browser, and make white backgrounds transparent. Nothing is uploaded — your images never leave your device." />
   <meta name="theme-color" content="#FBFBF9" />
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
   <link rel="canonical" href="https://watermarkin.my.id/convert.html" />
 
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Watermarkin" />
-  <meta property="og:title" content="Watermarkin — convert images to JPG, PNG, and WEBP in your browser" />
-  <meta property="og:description" content="Convert PNG to JPG, JPG to PNG, or either to WEBP, one image or a whole batch, and make white backgrounds transparent. Nothing is uploaded — everything runs right in your browser." />
+  <meta property="og:title" content="Watermarkin — convert HEIC, JPG, PNG, and WEBP in your browser" />
+  <meta property="og:description" content="Convert HEIC to JPG or PNG, PNG to JPG, JPG to PNG, or either to WEBP, one image or a whole batch, and make white backgrounds transparent. Nothing is uploaded — everything runs right in your browser." />
   <meta property="og:url" content="https://watermarkin.my.id/convert.html" />
   <meta property="og:image" content="https://watermarkin.my.id/og-image.png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
 
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Watermarkin — convert images to JPG, PNG, and WEBP in your browser" />
-  <meta name="twitter:description" content="Convert PNG to JPG, JPG to PNG, or either to WEBP, one image or a whole batch, and make white backgrounds transparent. Nothing is uploaded — everything runs right in your browser." />
+  <meta name="twitter:title" content="Watermarkin — convert HEIC, JPG, PNG, and WEBP in your browser" />
+  <meta name="twitter:description" content="Convert HEIC to JPG or PNG, PNG to JPG, JPG to PNG, or either to WEBP, one image or a whole batch, and make white backgrounds transparent. Nothing is uploaded — everything runs right in your browser." />
   <meta name="twitter:image" content="https://watermarkin.my.id/og-image.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -52,6 +52,7 @@
         <button type="button" class="seg is-active" data-mode="toJpg" aria-pressed="true">PNG to JPG</button>
         <button type="button" class="seg" data-mode="toPng" aria-pressed="false">JPG to PNG</button>
         <button type="button" class="seg" data-mode="toWebp" aria-pressed="false">To WEBP</button>
+        <button type="button" class="seg" data-mode="heicToJpg" aria-pressed="false">From HEIC</button>
       </div>
       <span class="field-hint" id="webpHint" hidden>This browser can't save WEBP images. Try Chrome, Edge, or Firefox.</span>
 
@@ -93,6 +94,15 @@
     <aside class="controls-col">
       <div class="panel">
         <div class="panel-body" id="settings">
+          <div class="field" data-for="heicToJpg heicToPng" hidden>
+            <span class="field-label">Convert to</span>
+            <div class="segmented" id="formatSwitch" role="group" aria-label="Convert to">
+              <button type="button" class="seg is-active" data-mode="heicToJpg" aria-pressed="true">JPG</button>
+              <button type="button" class="seg" data-mode="heicToPng" aria-pressed="false">PNG</button>
+            </div>
+            <span class="field-hint">JPG is best for photos. PNG keeps every pixel, but the files are much larger.</span>
+          </div>
+
           <div class="field" data-for="toJpg">
             <span class="field-label">Background color</span>
             <div class="swatches" id="swatches">
@@ -108,7 +118,7 @@
             <span class="field-hint">JPG doesn't support transparency — any transparent areas are filled with this color.</span>
           </div>
 
-          <div class="field" data-for="toJpg toWebp">
+          <div class="field" data-for="toJpg toWebp heicToJpg">
             <div class="field-head">
               <span class="field-label">Quality</span>
               <span class="field-value" id="qualityVal">85%</span>
