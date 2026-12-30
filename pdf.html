@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Watermarkin — edit a PDF in your browser</title>
+  <meta name="description" content="Edit a PDF (edit PDF online gratis) in your browser: change text, sign, highlight, add images, and reorder pages. Nothing is uploaded — your files never leave your device." />
+  <meta name="theme-color" content="#FBFBF9" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link rel="canonical" href="https://watermarkin.my.id/pdf.html" />
+
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Watermarkin" />
+  <meta property="og:title" content="Watermarkin — edit a PDF in your browser" />
+  <meta property="og:description" content="Change text, sign, highlight, add images, and reorder pages. Nothing is uploaded — everything runs right in your browser." />
+  <meta property="og:url" content="https://watermarkin.my.id/pdf.html" />
+  <meta property="og:image" content="https://watermarkin.my.id/og-image.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Watermarkin — edit a PDF in your browser" />
+  <meta name="twitter:description" content="Change text, sign, highlight, add images, and reorder pages. Nothing is uploaded — everything runs right in your browser." />
+  <meta name="twitter:image" content="https://watermarkin.my.id/og-image.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&family=Hanken+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <script data-goatcounter="https://elizajasin.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</head>
+<body class="compress-page">
+  <header class="site-header">
+    <div class="wordmark">Watermarkin<span class="dot"></span></div>
+    <nav aria-label="Tools" class="segmented tool-nav">
+      <a href="./" class="seg">Watermark</a>
+      <a href="compress.html" class="seg">Compress</a>
+      <a href="convert.html" class="seg">Convert</a>
+      <a href="video.html" class="seg">Video</a>
+      <a href="pdf.html" class="seg is-active" aria-current="page">PDF</a>
+    </nav>
+  </header>
+
+  <main class="layout">
+    <section class="preview-col">
+      <div class="intro">
+        <h1>Edit your PDF</h1>
+        <p class="only-wide">Change text, sign, highlight, add images, and reorder pages. Everything runs in your browser — your PDF is never uploaded. Edit PDF gratis, langsung di perangkatmu.</p>
+        <p class="only-narrow">Change text, sign, and reorder pages. Runs in your browser — never uploaded.</p>
+      </div>
+
+      <button type="button" id="dropzone" class="dropzone">
+        <span class="dz-icon">
+          <span class="dz-icon-inner">
+            <span class="dz-dot"></span>
+            <span class="dz-fold"></span>
+          </span>
+        </span>
+        <span class="dz-title">Drop a PDF here</span>
+        <span class="dz-sub">or click to browse from your device</span>
+        <span class="dz-formats">PDF</span>
+      </button>
+
+      <p id="notice" class="notice" role="status" hidden></p>
+
+      <div id="docCard" class="image-card" hidden>
+        <div class="image-card-bar">
+          <div class="file-meta">
+            <span id="fileName" class="file-pill"></span>
+            <span id="fileDims" class="file-dims"></span>
+          </div>
+          <div class="pdf-bar-actions">
+            <button type="button" id="undoBtn" class="btn-secondary">Undo</button>
+            <button type="button" id="redoBtn" class="btn-secondary">Redo</button>
+            <button type="button" id="zoomOutBtn" class="btn-secondary" aria-label="Zoom out">−</button>
+            <button type="button" id="zoomInBtn" class="btn-secondary" aria-label="Zoom in">+</button>
+            <button type="button" id="replaceBtn" class="btn-secondary">Replace</button>
+          </div>
+        </div>
+        <div class="pdf-frame" id="frame">
+          <div class="pdf-stage" id="stage">
+            <canvas id="pageCanvas" role="img" aria-label="Current page"></canvas>
+            <div class="pdf-items" id="items"></div>
+          </div>
+        </div>
+        <div class="pdf-thumbs" id="thumbs" role="group" aria-label="Pages"></div>
+      </div>
+
+      <input type="file" id="fileInput" accept="application/pdf,.pdf" hidden />
+      <input type="file" id="addInput" accept="application/pdf,.pdf" multiple hidden />
+      <input type="file" id="imageInput" accept="image/png,image/jpeg,image/webp" hidden />
+    </section>
+
+    <aside class="controls-col">
+      <div class="panel">
+        <div class="panel-body" id="settings" inert>
+          <div class="field">
+            <span class="field-label">Tool</span>
+            <div class="tool-grid" id="tools" role="group" aria-label="Tool">
+              <button type="button" class="tool is-active" data-tool="select" aria-pressed="true">Select</button>
+              <button type="button" class="tool" data-tool="edit" aria-pressed="false">Edit text</button>
+              <button type="button" class="tool" data-tool="text" aria-pressed="false">Add text</button>
+              <button type="button" class="tool" data-tool="draw" aria-pressed="false">Draw</button>
+              <button type="button" class="tool" data-tool="highlight" aria-pressed="false">Highlight</button>
+              <button type="button" class="tool" data-tool="cover" aria-pressed="false">Cover</button>
+              <button type="button" class="tool" data-tool="image" aria-pressed="false">Image</button>
+            </div>
+            <span class="field-hint" id="toolHint"></span>
+          </div>
+
+          <div class="field" data-for="text">
+            <span class="field-label">Font</span>
+            <div class="segmented" id="fontSeg" role="group" aria-label="Font">
+              <button type="button" class="seg" data-font="sans">Sans</button>
+              <button type="button" class="seg" data-font="serif">Serif</button>
+              <button type="button" class="seg" data-font="mono">Mono</button>
+            </div>
+            <div class="segmented" id="styleSeg" role="group" aria-label="Font style">
+              <button type="button" class="seg" data-style="bold"><b>Bold</b></button>
+              <button type="button" class="seg" data-style="italic"><i>Italic</i></button>
+            </div>
+          </div>
+
+          <div class="field" data-for="text">
+            <div class="field-head">
+              <label class="field-label" for="size">Size</label>
+              <span class="field-value" id="sizeVal"></span>
+            </div>
+            <input type="range" id="size" min="6" max="96" step="1" value="16" />
+          </div>
+
+          <div class="field" data-for="ink">
+            <div class="field-head">
+              <label class="field-label" for="stroke">Thickness</label>
+              <span class="field-value" id="strokeVal"></span>
+            </div>
+            <input type="range" id="stroke" min="0.5" max="12" step="0.5" value="2" />
+          </div>
+
+          <div class="field" data-for="text ink highlight cover">
+            <span class="field-label">Color</span>
+            <div class="swatches" id="swatches">
+              <button type="button" class="swatch" data-color="#000000" aria-label="Black" style="background:#000000"></button>
+              <button type="button" class="swatch is-light" data-color="#FFFFFF" aria-label="White" style="background:#FFFFFF"></button>
+              <button type="button" class="swatch" data-color="#2E5BFF" aria-label="Blue" style="background:#2E5BFF"></button>
+              <button type="button" class="swatch" data-color="#FF3B30" aria-label="Red" style="background:#FF3B30"></button>
+              <button type="button" class="swatch" data-color="#FFD400" aria-label="Yellow" style="background:#FFD400"></button>
+              <label class="swatch-custom">
+                <input type="color" id="colorInput" aria-label="Custom color" />
+              </label>
+            </div>
+          </div>
+
+          <button type="button" id="deleteItemBtn" class="btn-secondary btn-block" hidden>Delete selected</button>
+
+          <div class="field">
+            <div class="field-head">
+              <span class="field-label">Page</span>
+              <span class="field-value" id="pageVal"></span>
+            </div>
+            <div class="page-actions" id="pageActions">
+              <button type="button" class="btn-secondary" data-page="earlier">Move earlier</button>
+              <button type="button" class="btn-secondary" data-page="later">Move later</button>
+              <button type="button" class="btn-secondary" data-page="rotate">Rotate</button>
+              <button type="button" class="btn-secondary" data-page="duplicate">Duplicate</button>
+              <button type="button" class="btn-secondary" data-page="blank">Add blank</button>
+              <button type="button" class="btn-secondary" data-page="delete">Delete page</button>
+            </div>
+            <button type="button" id="addBtn" class="btn-secondary btn-block">Add another PDF</button>
+          </div>
+        </div>
+
+        <div class="panel-footer cta-bar">
+          <button type="button" id="saveBtn" class="btn-primary" disabled>Add a PDF to start</button>
+          <span class="cta-note">
+            <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>
+            <span>Processed on your device. Nothing is uploaded.</span>
+          </span>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <footer class="site-footer">
+    <span class="footer-note">100% client-side · no uploads · privacy-friendly analytics</span>
+    <span class="footer-note">Built by <a href="https://github.com/elizajasin" target="_blank" rel="noopener">@elizajasin</a> · <a href="https://ko-fi.com/elizajasin" target="_blank" rel="noopener">Support this project</a></span>
+  </footer>
+
+  <script type="module" src="pdf-editor.js"></script>
+</body>
+</html>
