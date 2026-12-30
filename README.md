@@ -1,6 +1,6 @@
 # Watermarkin
 
-A simple, privacy-first web app for adding a watermark to any image or video, and for compressing images and videos in bulk — right in your browser. **Nothing is ever uploaded.** Every pixel is processed locally using the Canvas API, so your images never leave your device.
+A simple, privacy-first web app for adding a watermark to any image or video, for compressing images and videos in bulk, and for editing PDFs — right in your browser. **Nothing is ever uploaded.** Every pixel is processed locally using the Canvas API, so your images never leave your device.
 
 🔗 **Live app:** [watermarkin.my.id](https://watermarkin.my.id/)
 
@@ -69,6 +69,18 @@ A simple, privacy-first web app for adding a watermark to any image or video, an
 
 > Needs a browser with WebCodecs: recent Chrome, Edge, Safari (16.4+), or Firefox (130+).
 
+### PDF editor
+
+- **Edit text** — click a line of text in the PDF and retype it
+- **Add** text, drawings or a signature, highlights, covers, and images (PNG, JPG, WEBP)
+- **Pages** — reorder, rotate, duplicate, delete, add a blank page, or add the pages of another PDF
+- **Undo and redo**, zoom, and page thumbnails
+- **Deleted pages are really gone** — their content is removed from the saved file, not just hidden
+
+> Edited lines are redrawn in a similar built-in font (sans, serif, or mono), and the original text stays in the file under a cover. The same goes for the Cover tool: it hides content but doesn't remove it, so don't use it for secrets.
+
+> Password-protected PDFs can't be edited, and scanned pages have no text to edit.
+
 ## Privacy
 
 This app does not store, transmit, or upload any user data — all image and video processing happens locally in your browser via the HTML5 Canvas and WebCodecs APIs. You can use it with sensitive files with confidence.
@@ -83,6 +95,8 @@ The site uses [GoatCounter](https://www.goatcounter.com/) for privacy-friendly a
 - [client-zip](https://github.com/Touffy/client-zip) (MIT) — vendored in `vendor/` for building the .zip download in the browser
 - [Mediabunny](https://mediabunny.dev/) (MPL-2.0) — vendored in `vendor/` for reading, re-encoding, and writing video with WebCodecs
 - [libheif-js](https://github.com/catdad-experiments/libheif-js) (LGPL-3.0) — vendored in `vendor/` for opening HEIC images where the browser can't
+- [PDF.js](https://mozilla.github.io/pdf.js/) (Apache-2.0) — vendored in `vendor/pdfjs/` for showing PDF pages
+- [pdf-lib](https://pdf-lib.js.org/) (MIT) — vendored in `vendor/` for writing PDFs
 - Vite (development and build)
 - Google Fonts (Bricolage Grotesque, Hanken Grotesk, JetBrains Mono)
 
@@ -117,6 +131,7 @@ watermark-web/
 │-- compress.html    # Compress tool
 │-- convert.html     # Convert tool (PNG, JPG, WEBP, HEIC)
 │-- video.html       # Video compress tool
+│-- pdf.html         # PDF editor
 │-- styles.css       # Styling for all tools
 │-- app.js           # Watermarking logic (Canvas API)
 │-- watermark-video.js   # Video watermarking logic (WebCodecs via Mediabunny)
@@ -126,7 +141,9 @@ watermark-web/
 │-- heic-worker.js   # HEIC decoding in a Web Worker (libheif)
 │-- cutout.js        # White-to-transparent pixel logic
 │-- video.js         # Video compression logic (WebCodecs via Mediabunny)
-│-- vendor/          # Third-party code (client-zip, Mediabunny, libheif)
+│-- pdf-editor.js    # PDF editor interface (PDF.js)
+│-- pdf-export.js    # Writes the edits into the PDF (pdf-lib)
+│-- vendor/          # Third-party code (client-zip, Mediabunny, libheif, PDF.js, pdf-lib)
 │-- favicon.svg      # App icon
 │-- og-image.png     # Social share preview image (Watermark)
 │-- og-compress.png  # Social share preview image (Compress)
